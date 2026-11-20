@@ -16,6 +16,7 @@ const child = spawn("codex", ["app-server", "--stdio"], {
 });
 const lines = readline.createInterface({ input: child.stdout, crlfDelay: Infinity });
 let settled = false;
+let shareResult = null;
 const timer = setTimeout(() => finish(new Error("Plugin sharing timed out after 180 seconds")), 180_000);
 
 child.stderr.on("data", (chunk) => {
@@ -36,18 +37,36 @@ lines.on("line", (line) => {
   }
   if (message.id === 1) {
     if (message.error) return finish(new Error(message.error.message || "Codex app-server initialization failed"));
+    const initialDiscoverability = discoverability === "LISTED" ? "UNLISTED" : discoverability;
     send({
       id: 2,
       method: "plugin/share/save",
       params: {
         pluginPath,
-        discoverability,
+        discoverability: initialDiscoverability,
       },
     });
   }
   if (message.id === 2) {
     if (message.error) return finish(new Error(message.error.message || "Plugin sharing failed"));
-    process.stdout.write(`${JSON.stringify(message.result, null, 2)}\n`);
+    shareResult = message.result;
+    if (discoverability !== "LISTED") {
+      process.stdout.write(`${JSON.stringify(message.result, null, 2)}\n`);
+      return finish();
+    }
+    send({
+      id: 3,
+      method: "plugin/share/updateTargets",
+      params: {
+        remotePluginId: message.result.remotePluginId,
+        discoverability: "LISTED",
+        shareTargets: [],
+      },
+    });
+  }
+  if (message.id === 3) {
+    if (message.error) return finish(new Error(message.error.message || "Plugin marketplace listing failed"));
+    process.stdout.write(`${JSON.stringify({ ...shareResult, ...message.result }, null, 2)}\n`);
     finish();
   }
 });
