@@ -1,0 +1,6 @@
+{
+  "name": "@paperdiff/toword-runtime",
+  "private": true,
+  "type": "module",
+  "description": "Vendored runtime subset of toword3 used by PaperDiff."
+}

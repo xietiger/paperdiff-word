@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "paperdiff-word",
+  "version": "0.2.0",
+  "description": "Local visual review, version history, and template export for Word documents.",
+  "author": {
+    "name": "PaperDiff",
+    "url": "https://github.com/xietiger"
+  },
+  "homepage": "https://xietiger.github.io/paperdiff-word/",
+  "repository": "https://github.com/xietiger/paperdiff-word",
+  "keywords": [
+    "docx",
+    "word",
+    "paper-review",
+    "document-revision",
+    "local-first"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "PaperDiff Word",
+    "shortDescription": "Review agent paper edits in a local two-column HTML view.",
+    "longDescription": "Protect the original Word document, let the agent revise the local working HTML, and create one visual review version per agent turn.",
+    "developerName": "PaperDiff",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://xietiger.github.io/paperdiff-word/",
+    "privacyPolicyURL": "https://xietiger.github.io/paperdiff-word/privacy.html",
+    "termsOfServiceURL": "https://xietiger.github.io/paperdiff-word/terms.html",
+    "defaultPrompt": [
+      "Review changes to my Word manuscript",
+      "Compare the latest two PaperDiff versions",
+      "Export the approved revision as DOCX"
+    ],
+    "brandColor": "#2F7CF6",
+    "composerIcon": "./assets/paperdiff.svg",
+    "logo": "./assets/paperdiff.svg",
+    "screenshots": []
+  }
+}

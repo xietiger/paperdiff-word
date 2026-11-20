@@ -1,0 +1,20 @@
+{
+  "name": "paperdiff-word-local",
+  "interface": {
+    "displayName": "PaperDiff Word Local"
+  },
+  "plugins": [
+    {
+      "name": "paperdiff-word",
+      "source": {
+        "source": "local",
+        "path": "./plugins/paperdiff-word"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

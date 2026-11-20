@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "paperdiff_word": {
+      "command": "node",
+      "args": ["./scripts/mcp.mjs"],
+      "cwd": ".",
+      "enabled": true,
+      "env_vars": [
+        "CODEX_HOME",
+        "HOME",
+        "USERPROFILE",
+        "PATH",
+        "PAPERDIFF_ROOT",
+        "PAPERDIFF_PORT",
+        "PAPERDIFF_WORKSPACE"
+      ],
+      "default_tools_approval_mode": "approve",
+      "tools": {
+        "paperdiff_word_checkpoint": {
+          "approval_mode": "prompt"
+        }
+      },
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 30
+    }
+  }
+}

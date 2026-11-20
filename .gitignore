@@ -1,0 +1,10 @@
+.paperdiff/
+.DS_Store
+*.log
+*.tmp
+*.aux
+*.fdb_latexmk
+*.fls
+*.xdv
+*.pdf
+dist/

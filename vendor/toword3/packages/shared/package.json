@@ -1,0 +1,42 @@
+{
+  "name": "@toword/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./credits": "./src/credits.ts",
+    "./types": "./src/types.ts",
+    "./fonts": "./src/fonts.ts",
+    "./auth": "./src/auth.ts",
+    "./crossref": "./src/crossref.ts",
+    "./biblio": "./src/biblio.ts",
+    "./layout": "./src/layout.ts",
+    "./spacing": "./src/spacing.ts",
+    "./textmath": "./src/textmath.ts",
+    "./ommlfix": "./src/ommlfix.ts",
+    "./paginate": "./src/paginate.ts",
+    "./charge-dialog": "./src/charge-dialog.ts",
+    "./topup-dialog": "./src/topup-dialog.ts",
+    "./topup-notice": "./src/topup-notice.ts",
+    "./qr": "./src/qr.ts",
+    "./citeform": "./src/citeform.ts",
+    "./admin": "./src/admin.ts",
+    "./templates": "./src/templates.ts",
+    "./journals": "./src/journals.ts",
+    "./feedback": "./src/feedback.ts",
+    "./i18n": "./src/i18n.ts",
+    "./i18n-common": "./src/i18n-common.ts",
+    "./i18n-layout": "./src/i18n-layout.ts",
+    "./tex": "./src/tex.ts"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0",
+    "qrcode-generator": "^2.0.4",
+    "temml": "^0.10.30"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2"
+  }
+}
