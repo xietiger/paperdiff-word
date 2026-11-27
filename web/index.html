@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>PaperDiff Word</title>
   <meta name="description" content="Local-first visual review for Word manuscripts.">
-  <link rel="stylesheet" href="/style.css?v=25">
+  <meta name="theme-color" content="#f6f2ec">
+  <script>
+    try {
+      const theme = localStorage.getItem("paperdiff.word.theme") === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#131210" : "#f6f2ec";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
+  <link rel="stylesheet" href="/style.css?v=29">
   <link rel="stylesheet" href="/vendor/mathlive/mathlive-static.css">
   <script src="/vendor/temml.js"></script>
 </head>
@@ -26,41 +37,41 @@
       </button>
       <span class="rail-sep" aria-hidden="true"></span>
       <nav class="rail-nav" aria-label="Review tools" data-zh-aria-label="审阅功能">
-        <button class="rail-section-btn" type="button" data-section-nav="project" data-tip="Document" data-zh-tip="论文" aria-controls="section-project">
+        <button class="rail-section-btn" type="button" data-section-nav="project" data-tip="Document" data-zh-tip="论文" aria-label="Document" data-zh-aria-label="论文" aria-controls="section-project">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6.5 3.5h8l3 3v14h-11z"></path><path d="M14.5 3.5v3h3M9 11h6M9 14.5h6"></path>
           </svg>
-          <span data-zh="论文">Document</span>
+          <span data-zh="论文">Doc</span>
         </button>
-        <button class="rail-section-btn" type="button" data-section-nav="versions" data-tip="Versions" data-zh-tip="版本" aria-controls="section-versions">
+        <button class="rail-section-btn" type="button" data-section-nav="versions" data-tip="Versions" data-zh-tip="版本" aria-label="Versions" data-zh-aria-label="版本" aria-controls="section-versions">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 8.5A7.5 7.5 0 1 1 4.8 15"></path><path d="M5 4.5v4h4M12 8v4.5l3 1.7"></path>
           </svg>
-          <span data-zh="版本">Versions</span>
+          <span data-zh="版本">Ver</span>
         </button>
-        <button class="rail-section-btn" type="button" data-section-nav="compare" data-tip="Compare" data-zh-tip="比较" aria-controls="section-compare">
+        <button class="rail-section-btn" type="button" data-section-nav="compare" data-tip="Compare" data-zh-tip="比较" aria-label="Compare" data-zh-aria-label="比较" aria-controls="section-compare">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3.5" y="5" width="7" height="14" rx="1.5"></rect><rect x="13.5" y="5" width="7" height="14" rx="1.5"></rect><path d="M10.5 12h3"></path>
           </svg>
-          <span data-zh="比较">Compare</span>
+          <span data-zh="比较">Diff</span>
         </button>
-        <button class="rail-section-btn" type="button" data-section-nav="review" data-tip="Revise" data-zh-tip="修稿" aria-controls="section-review">
+        <button class="rail-section-btn" type="button" data-section-nav="review" data-tip="Revise" data-zh-tip="修稿" aria-label="Revise" data-zh-aria-label="修稿" aria-controls="section-review">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m14.5 5.5 4 4L8 20H4v-4zM12.5 7.5l4 4"></path>
           </svg>
-          <span data-zh="修稿">Revise</span>
+          <span data-zh="修稿">Edit</span>
         </button>
-        <button class="rail-section-btn" type="button" data-section-nav="export" data-tip="Export" data-zh-tip="导出" aria-controls="section-export">
+        <button class="rail-section-btn" type="button" data-section-nav="export" data-tip="Export" data-zh-tip="导出" aria-label="Export" data-zh-aria-label="导出" aria-controls="section-export">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3.5v11M8 10.5l4 4 4-4M4.5 17.5v3h15v-3"></path>
           </svg>
           <span data-zh="导出">Export</span>
         </button>
-        <button class="rail-section-btn" type="button" data-section-nav="display" data-tip="Display" data-zh-tip="显示" aria-controls="section-display">
+        <button class="rail-section-btn" type="button" data-section-nav="display" data-tip="Display" data-zh-tip="显示" aria-label="Display" data-zh-aria-label="显示" aria-controls="section-display">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 7.5h12M6 16.5h12"></path><circle cx="9.5" cy="7.5" r="2"></circle><circle cx="14.5" cy="16.5" r="2"></circle>
           </svg>
-          <span data-zh="显示">Display</span>
+          <span data-zh="显示">View</span>
         </button>
       </nav>
       <span class="rail-grow" aria-hidden="true"></span>
@@ -176,6 +187,27 @@
 
           <section class="dsec" id="section-display">
             <span class="dsec-kicker" data-zh="显示">Display</span>
+            <div class="theme-switch" role="radiogroup" aria-label="Interface theme" data-zh-aria-label="界面主题">
+              <label class="theme-option">
+                <input type="radio" name="ui-theme" value="light" checked>
+                <span class="theme-option-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <circle cx="10" cy="10" r="3.25"></circle>
+                    <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4"></path>
+                  </svg>
+                </span>
+                <span class="theme-option-copy"><strong data-zh="浅色">Light</strong><small>Paper</small></span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="ui-theme" value="dark">
+                <span class="theme-option-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <path d="M16.2 12.3A6.6 6.6 0 0 1 7.7 3.8 6.7 6.7 0 1 0 16.2 12.3Z"></path>
+                  </svg>
+                </span>
+                <span class="theme-option-copy"><strong data-zh="深色">Dark</strong><small>Ink</small></span>
+              </label>
+            </div>
             <label class="check-row">
               <input id="sync-scroll" type="checkbox" checked>
               <span data-zh="两版同步滚动">Synchronize scrolling</span>
@@ -254,6 +286,21 @@
             <h1 id="paper-title" data-zh="论文">Document</h1>
           </div>
           <div class="stage-status">
+            <div class="section-nav" id="section-nav">
+              <button class="section-nav-trigger" id="btn-section-nav" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Section navigation" data-zh-aria-label="章节导航">
+                <span class="section-nav-kicker" data-zh="章节">Section</span>
+                <strong id="section-nav-current" data-zh="标题导航">Headings</strong>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4"></path>
+                </svg>
+              </button>
+              <div class="section-nav-popover" id="section-nav-popover" hidden>
+                <label class="section-nav-search">
+                  <input id="section-nav-search" type="search" placeholder="Find a heading" data-zh-placeholder="查找章节标题" autocomplete="off">
+                </label>
+                <div class="section-nav-list" id="section-nav-list" role="listbox" aria-label="Paper outline" data-zh-aria-label="论文标题导航"></div>
+              </div>
+            </div>
             <span class="diff-summary" id="diff-summary" data-zh="没有待显示的变化">No changes to display</span>
           </div>
         </header>

@@ -29,14 +29,20 @@ const state = {
   cleanChanges: false,
   sidebarOpen: true,
   serverStatus: "local",
+  theme: "light",
   drawerSection: "project",
+  outline: [],
+  outlineActive: 0,
+  outlineOpen: false,
   versionDeleteMode: false,
   selectedVersionIds: new Set(),
 };
 let mathLivePromise = null;
 let scrollSyncSource = null;
+let outlineFrame = 0;
 const SIDEBAR_STORAGE_KEY = "paperdiff.sidebar.v2";
 const LOCALE_STORAGE_KEY = "paperdiff.locale.v1";
+const THEME_STORAGE_KEY = "paperdiff.word.theme";
 
 const els = {
   shell: $("#app-shell"),
@@ -76,6 +82,12 @@ const els = {
   oldMeta: $("#old-version-meta"),
   newMeta: $("#new-version-meta"),
   diffSummary: $("#diff-summary"),
+  sectionNav: $("#section-nav"),
+  sectionNavButton: $("#btn-section-nav"),
+  sectionNavCurrent: $("#section-nav-current"),
+  sectionNavPopover: $("#section-nav-popover"),
+  sectionNavSearch: $("#section-nav-search"),
+  sectionNavList: $("#section-nav-list"),
   edit: $("#btn-edit"),
   save: $("#btn-save"),
   checkpoint: $("#btn-checkpoint"),
@@ -90,6 +102,7 @@ const els = {
   cleanChanges: $("#clean-changes"),
   cleanChangesOption: $("#clean-changes-option"),
   previewModes: $$('input[name="preview-mode"]'),
+  themeModes: $$('input[name="ui-theme"]'),
 };
 
 function copy(en, zh) {
@@ -119,6 +132,7 @@ async function api(url, options = {}) {
 }
 
 async function boot() {
+  restoreTheme();
   restoreLocale();
   restoreSidebar();
   restoreDisplaySettings();
@@ -680,12 +694,16 @@ function onFrameLoad(event) {
     if (!target) return;
     selectObject(target);
   });
-  if (frame === els.newFrame) state.newDoc = doc;
+  if (frame === els.newFrame) {
+    state.newDoc = doc;
+    buildSectionOutline(doc);
+  }
   if (state.editing) setEditable(frame, true);
 }
 
 function setupScrollSync(frame, doc) {
   doc.addEventListener("scroll", () => {
+    if (frame === els.newFrame) scheduleOutlineUpdate();
     if (!state.syncScroll || state.latestOnly || scrollSyncSource) return;
     const other = frame === els.newFrame ? els.oldFrame : els.newFrame;
     const target = other.contentDocument;
@@ -706,6 +724,112 @@ function setupScrollSync(frame, doc) {
       scrollSyncSource = null;
     }));
   }, { passive: true });
+}
+
+function headingNodes(doc) {
+  return [...doc.querySelectorAll("h1,h2,h3,h4")]
+    .filter((node) => node.textContent.replace(/\s+/g, " ").trim());
+}
+
+function buildSectionOutline(doc) {
+  const headings = headingNodes(doc);
+  if (!headings.length) {
+    state.outline = [];
+    state.outlineActive = 0;
+    updateOutlineCurrent();
+    return;
+  }
+  const baseLevel = Math.min(...headings.map((node) => Number(node.tagName.slice(1))), 6);
+  state.outline = headings.map((node, index) => {
+    const text = node.textContent.replace(/\s+/g, " ").trim();
+    const block = node.closest("[data-pd-id]");
+    return {
+      index,
+      text,
+      level: Number(node.tagName.slice(1)),
+      depth: Math.max(0, Number(node.tagName.slice(1)) - baseLevel),
+      blockId: block?.getAttribute("data-pd-id") || "",
+    };
+  });
+  state.outlineActive = 0;
+  renderSectionOutline();
+  updateOutlineCurrent();
+}
+
+function renderSectionOutline(query = "") {
+  const needle = query.trim().toLowerCase();
+  const items = state.outline.filter((item) => !needle || item.text.toLowerCase().includes(needle));
+  if (!items.length) {
+    const empty = needle
+      ? copy("No matching sections", "没有匹配的章节")
+      : copy("No headings to navigate", "当前论文没有可导航标题");
+    els.sectionNavList.innerHTML = `<p class="section-nav-empty">${empty}</p>`;
+    return;
+  }
+  els.sectionNavList.innerHTML = items.map((item) => `
+    <button class="section-nav-item ${item.index === state.outlineActive ? "active" : ""}"
+      type="button" role="option" aria-selected="${item.index === state.outlineActive}"
+      data-outline-index="${item.index}" style="--outline-depth:${item.depth}">
+      <span>${escapeHtml(item.text)}</span>
+      <small>H${item.level}</small>
+    </button>
+  `).join("");
+}
+
+function updateOutlineCurrent() {
+  const current = state.outline[state.outlineActive];
+  els.sectionNavCurrent.textContent = current?.text || copy("Headings", "标题导航");
+  els.sectionNavCurrent.title = current?.text || "";
+  if (state.outlineOpen) renderSectionOutline(els.sectionNavSearch.value);
+}
+
+function scheduleOutlineUpdate() {
+  if (outlineFrame) return;
+  outlineFrame = requestAnimationFrame(() => {
+    outlineFrame = 0;
+    const doc = state.newDoc;
+    if (!doc?.documentElement || !state.outline.length) return;
+    const headings = headingNodes(doc);
+    let active = 0;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= 24) active += 1;
+      else break;
+    }
+    state.outlineActive = Math.max(0, active - 1);
+    updateOutlineCurrent();
+  });
+}
+
+function setOutlineOpen(open) {
+  state.outlineOpen = Boolean(open);
+  els.sectionNavButton.setAttribute("aria-expanded", String(state.outlineOpen));
+  els.sectionNavPopover.hidden = !state.outlineOpen;
+  if (state.outlineOpen) {
+    renderSectionOutline(els.sectionNavSearch.value);
+    requestAnimationFrame(() => els.sectionNavSearch.focus());
+  } else {
+    els.sectionNavSearch.value = "";
+  }
+}
+
+function scrollToOutline(index) {
+  const entry = state.outline[index];
+  if (!entry) return;
+  setOutlineOpen(false);
+  scrollSyncSource = "outline";
+  for (const frame of [els.oldFrame, els.newFrame]) {
+    const doc = frame.contentDocument;
+    if (!doc) continue;
+    const target = entry.blockId
+      ? doc.querySelector(`[data-pd-id="${CSS.escape(entry.blockId)}"]`)
+      : headingNodes(doc)[entry.index];
+    target?.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    scrollSyncSource = null;
+  }));
+  state.outlineActive = index;
+  updateOutlineCurrent();
 }
 
 function setSidebarOpen(open, { persist = true } = {}) {
@@ -740,6 +864,36 @@ function restoreSidebar() {
   }
   setSidebarOpen(open, { persist: false });
   setActiveDrawerSection(state.drawerSection);
+}
+
+function normalizeTheme(value) {
+  return value === "dark" ? "dark" : "light";
+}
+
+function applyTheme(theme, { persist = true } = {}) {
+  state.theme = normalizeTheme(theme);
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.style.colorScheme = state.theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = state.theme === "dark" ? "#131210" : "#f6f2ec";
+  for (const input of els.themeModes) input.checked = input.value === state.theme;
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+    } catch {
+      // The selected theme remains active for this page.
+    }
+  }
+}
+
+function restoreTheme() {
+  let theme = "light";
+  try {
+    theme = normalizeTheme(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    theme = "light";
+  }
+  applyTheme(theme, { persist: false });
 }
 
 function restoreLocale() {
@@ -786,6 +940,10 @@ function applyLocale() {
       renderDiff(state.diff);
     }
   }
+  if (state.outline.length) {
+    updateOutlineCurrent();
+    if (state.outlineOpen) renderSectionOutline(els.sectionNavSearch.value);
+  }
   if (state.selected) updateObjectHint();
   else els.objectHint.textContent = copy(
     "Select an image, table, or equation in the manuscript, then use these tools.",
@@ -815,6 +973,15 @@ function applyStaticTranslations() {
   for (const element of $$("[data-zh-title]")) {
     if (element.dataset.enTitle === undefined) element.dataset.enTitle = element.getAttribute("title") || "";
     element.setAttribute("title", state.locale === "zh" ? element.dataset.zhTitle : element.dataset.enTitle);
+  }
+  for (const element of $$("[data-zh-placeholder]")) {
+    if (element.dataset.enPlaceholder === undefined) {
+      element.dataset.enPlaceholder = element.getAttribute("placeholder") || "";
+    }
+    element.setAttribute(
+      "placeholder",
+      state.locale === "zh" ? element.dataset.zhPlaceholder : element.dataset.enPlaceholder,
+    );
   }
   for (const element of $$("[data-zh-tip]")) {
     if (element.dataset.enTip === undefined) element.dataset.enTip = element.getAttribute("data-tip") || "";
@@ -1565,6 +1732,27 @@ for (const input of els.previewModes) {
     applyDisplaySettings();
   });
 }
+els.sectionNavButton.addEventListener("click", () => setOutlineOpen(!state.outlineOpen));
+els.sectionNavSearch.addEventListener("input", () => {
+  renderSectionOutline(els.sectionNavSearch.value);
+});
+els.sectionNavSearch.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  els.sectionNavList.querySelector("[data-outline-index]")?.click();
+});
+els.sectionNavList.addEventListener("click", (event) => {
+  const item = event.target.closest("[data-outline-index]");
+  if (item) scrollToOutline(Number(item.dataset.outlineIndex));
+});
+document.addEventListener("click", (event) => {
+  if (state.outlineOpen && !els.sectionNav.contains(event.target)) setOutlineOpen(false);
+});
+for (const input of els.themeModes) {
+  input.addEventListener("change", () => {
+    if (input.checked) applyTheme(input.value);
+  });
+}
 els.cleanChanges.addEventListener("change", () => {
   state.cleanChanges = els.cleanChanges.checked;
   applyDisplaySettings();
@@ -1583,6 +1771,11 @@ window.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
     event.preventDefault();
     toggleSidebar();
+    return;
+  }
+  if (event.key === "Escape" && state.outlineOpen) {
+    event.preventDefault();
+    setOutlineOpen(false);
     return;
   }
   if (event.key === "Escape" && state.sidebarOpen && els.modal.hidden) setSidebarOpen(false);
