@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PaperDiff Word",
+    "description": "Review agent edits to a Word manuscript in a local two-column view. The original DOCX stays read-only, each turn saves a version, and export always writes a new DOCX.",
+    "detail": "docs/DETAIL.md"
+  }
+}

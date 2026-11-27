@@ -14,6 +14,8 @@
     "dev": "node --experimental-strip-types --watch src/server.mjs",
     "test": "node --experimental-strip-types tests/smoke.mjs",
     "package:plugin": "node scripts/package-plugin.mjs",
+    "package:dsh": "node scripts/package-dsh.mjs",
+    "market:index": "node scripts/market-index.mjs",
     "publish:plugin": "node scripts/share-plugin.mjs",
     "paperdiff-word": "node --experimental-strip-types bin/paperdiff.mjs"
   },

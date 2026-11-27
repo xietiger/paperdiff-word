@@ -1,0 +1,25 @@
+{
+  "name": "paperdiff-word",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "paperdiff-word": "bin/paperdiff.mjs"
+  },
+  "homepage": "https://xietiger.github.io/paperdiff-word/",
+  "repository": "https://github.com/xietiger/paperdiff-word",
+  "description": "Local-first Word document revision review for coding agents",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.mjs",
+    "dev": "node --experimental-strip-types --watch src/server.mjs",
+    "test": "node --experimental-strip-types tests/smoke.mjs",
+    "package:plugin": "node scripts/package-plugin.mjs",
+    "package:dsh": "node scripts/package-dsh.mjs",
+    "market:index": "node scripts/market-index.mjs",
+    "publish:plugin": "node scripts/share-plugin.mjs",
+    "paperdiff-word": "node --experimental-strip-types bin/paperdiff.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

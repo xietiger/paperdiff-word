@@ -1,0 +1,12 @@
+# PaperDiff Word: one host plugin registers the paperdiff_word_* tools, the
+# bundled review skill, and the end-of-turn checkpoint listener.
+#
+# Optional configuration (restate the whole `config` block when overriding):
+#   autoCheckpoint: false   stop saving a review version when a turn ends
+#   autoOpen: false         stop opening the review page in the browser
+#   port: 43118             port of the local PaperDiff service
+#   dataDir: ~/.paperdiff-word  store for projects, versions, and templates
+#   node: /path/to/node     explicit Node executable for the local service
+- insert:
+    - id: paperdiff-word
+      name: 'paperdiff-word-dsh'

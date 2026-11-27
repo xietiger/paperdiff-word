@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PaperDiff Word</title>
+  <meta name="description" content="Local-first visual review for Word manuscripts.">
+  <meta name="theme-color" content="#f6f2ec">
+  <script>
+    try {
+      const theme = localStorage.getItem("paperdiff.word.theme") === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#131210" : "#f6f2ec";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
+  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/vendor/mathlive/mathlive-static.css">
+  <script src="/vendor/temml.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="rail" aria-label="Primary navigation" data-zh-aria-label="主导航">
+      <a class="rail-logo" href="/" title="PaperDiff Word home" aria-label="PaperDiff Word home" data-zh-title="PaperDiff Word 首页" data-zh-aria-label="PaperDiff Word 首页">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path class="rail-logo-shape" d="M11.2 9.4c3.5-2.9 8.7-2.8 11.8.2 3.1 3 3.4 7.6 1.3 11.4-2.2 3.9-6.4 6.7-10.8 6.1-4.4-.6-7.3-4.2-6.8-8.5.3-3.4 2.1-6.8 4.5-9.2Z"></path>
+          <path class="rail-logo-line" d="M6.6 20.9C9.6 22 11.7 18.4 14.1 17.8c2.3-.6 3.7 1.6 2.6 3.2-1.1 1.5-3.6.5-3.3-1.3.3-1.8 2.7-2.2 4.3-1.3 1.6.9 2.3 2.1 4 1.6 1.4-.4 1.4-2.8 3-2.9 1.8-.1 2.2 2.2.9 3.3-1.3 1-3.1 0-2.8-1.7.3-1.7 2.6-2 4.1-.9.6.5 1.2 1 2.1.8"></path>
+        </svg>
+      </a>
+      <button class="rail-toggle active" id="btn-sidebar-toggle" type="button" aria-label="Collapse settings" aria-expanded="true" aria-controls="drawer" data-tip="Settings ⌘B" data-zh-aria-label="收起侧边栏" data-zh-tip="设置 ⌘B">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.25" y="4.25" width="17.5" height="15.5" rx="3.5"></rect>
+          <path d="M9.5 4.5v15"></path>
+        </svg>
+      </button>
+      <span class="rail-sep" aria-hidden="true"></span>
+      <nav class="rail-nav" aria-label="Review tools" data-zh-aria-label="审阅功能">
+        <button class="rail-section-btn" type="button" data-section-nav="project" data-tip="Document" data-zh-tip="论文" aria-label="Document" data-zh-aria-label="论文" aria-controls="section-project">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 3.5h8l3 3v14h-11z"></path><path d="M14.5 3.5v3h3M9 11h6M9 14.5h6"></path>
+          </svg>
+          <span data-zh="论文">Doc</span>
+        </button>
+        <button class="rail-section-btn" type="button" data-section-nav="versions" data-tip="Versions" data-zh-tip="版本" aria-label="Versions" data-zh-aria-label="版本" aria-controls="section-versions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8.5A7.5 7.5 0 1 1 4.8 15"></path><path d="M5 4.5v4h4M12 8v4.5l3 1.7"></path>
+          </svg>
+          <span data-zh="版本">Ver</span>
+        </button>
+        <button class="rail-section-btn" type="button" data-section-nav="compare" data-tip="Compare" data-zh-tip="比较" aria-label="Compare" data-zh-aria-label="比较" aria-controls="section-compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="7" height="14" rx="1.5"></rect><rect x="13.5" y="5" width="7" height="14" rx="1.5"></rect><path d="M10.5 12h3"></path>
+          </svg>
+          <span data-zh="比较">Diff</span>
+        </button>
+        <button class="rail-section-btn" type="button" data-section-nav="review" data-tip="Revise" data-zh-tip="修稿" aria-label="Revise" data-zh-aria-label="修稿" aria-controls="section-review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m14.5 5.5 4 4L8 20H4v-4zM12.5 7.5l4 4"></path>
+          </svg>
+          <span data-zh="修稿">Edit</span>
+        </button>
+        <button class="rail-section-btn" type="button" data-section-nav="export" data-tip="Export" data-zh-tip="导出" aria-label="Export" data-zh-aria-label="导出" aria-controls="section-export">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5v11M8 10.5l4 4 4-4M4.5 17.5v3h15v-3"></path>
+          </svg>
+          <span data-zh="导出">Export</span>
+        </button>
+        <button class="rail-section-btn" type="button" data-section-nav="display" data-tip="Display" data-zh-tip="显示" aria-label="Display" data-zh-aria-label="显示" aria-controls="section-display">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 7.5h12M6 16.5h12"></path><circle cx="9.5" cy="7.5" r="2"></circle><circle cx="14.5" cy="16.5" r="2"></circle>
+          </svg>
+          <span data-zh="显示">View</span>
+        </button>
+      </nav>
+      <span class="rail-grow" aria-hidden="true"></span>
+    </aside>
+
+    <aside class="drawer" id="drawer" aria-label="Review settings" data-zh-aria-label="审阅设置" aria-hidden="false">
+      <div class="drawer-inner">
+        <header class="drawer-head">
+          <div class="drawer-brand">
+            <strong>PaperDiff Word</strong>
+            <span data-zh="本地 Word 审阅">Local Word review</span>
+          </div>
+          <div class="drawer-head-actions">
+            <span class="server-status" title="Local service" data-zh-title="本地服务">
+              <i aria-hidden="true"></i><span id="server-status" data-zh="本地">Local</span>
+            </span>
+            <button class="icon-btn language-btn" id="btn-language" type="button" aria-label="Switch to Chinese" title="Switch to Chinese" data-zh-aria-label="切换到英文" data-zh-title="切换到英文">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"></circle><path d="M3.8 12h16.4M12 3.5c2.2 2.3 3.4 5.2 3.4 8.5S14.2 18.2 12 20.5C9.8 18.2 8.6 15.3 8.6 12S9.8 5.8 12 3.5Z"></path>
+              </svg>
+              <span id="language-code">EN</span>
+            </button>
+            <button class="icon-btn" id="btn-drawer-close" type="button" aria-label="Collapse settings" data-tip="Collapse ⌘B" data-zh-aria-label="收起侧边栏" data-zh-tip="收起 ⌘B">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m14.5 6-6 6 6 6"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="drawer-scroll" id="drawer-scroll">
+          <section class="dsec" id="section-project">
+            <div class="dsec-head">
+              <span class="dsec-kicker" data-zh="当前论文">Current document</span>
+              <button class="mini-btn" id="btn-import" type="button" data-zh="导入">Import</button>
+            </div>
+            <div class="paper-card">
+              <div class="paper-card-top">
+                <span class="format-pill" id="drawer-format">DOCX</span>
+                <h2 id="drawer-title" data-zh="论文">Document</h2>
+              </div>
+              <p class="paper-meta" id="version-meta" data-zh="尚未选择版本">No version selected</p>
+            </div>
+            <label class="picker-row" id="project-switch" hidden>
+              <span data-zh="切换论文">Switch document</span>
+              <select id="project-picker" class="select select-compact" aria-label="Switch document" data-zh-aria-label="切换论文"></select>
+            </label>
+          </section>
+
+          <section class="dsec" id="section-versions">
+            <div class="dsec-head">
+              <span class="dsec-kicker"><span data-zh="版本">Versions</span> <em class="count-pill" id="version-count">0</em></span>
+              <div class="version-head-actions">
+                <button class="ghost-btn" id="btn-version-delete-mode" type="button" title="Select old versions to delete" data-zh-title="选择要删除的旧版本" data-zh="选择删除">Select to delete</button>
+                <button class="icon-btn" id="btn-refresh" type="button" title="Refresh versions" aria-label="Refresh versions" data-zh-title="刷新版本" data-zh-aria-label="刷新版本">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 12a8 8 0 1 1-2.4-5.7"></path>
+                    <path d="M20 4.5v5h-5"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button class="checkpoint-btn" id="btn-checkpoint" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              <span data-zh="保存当前版本">Save current version</span>
+            </button>
+            <div class="version-selection-bar" id="version-selection-bar" hidden>
+              <span id="version-selected-count" data-zh="已选 0 个版本">0 versions selected</span>
+              <div>
+                <button class="mini-btn" id="btn-version-cancel" type="button" data-zh="取消">Cancel</button>
+                <button class="mini-btn danger" id="btn-version-delete-selected" type="button" disabled data-zh="删除所选">Delete selected</button>
+              </div>
+            </div>
+            <div class="version-list" id="version-list"></div>
+          </section>
+
+          <section class="dsec" id="section-compare">
+            <span class="dsec-kicker" data-zh="比较与版式">Compare &amp; layout</span>
+            <div class="field-stack">
+              <label class="select-row">
+                <span class="select-row-label" data-zh="比较">Compare</span>
+                <select id="compare-select"></select>
+              </label>
+              <label class="select-row">
+                <span class="select-row-label" id="template-label" data-zh="模板">Template</span>
+                <select id="template-select"></select>
+              </label>
+            </div>
+          </section>
+
+          <section class="dsec" id="section-review">
+            <span class="dsec-kicker" data-zh="修稿">Revise</span>
+            <div class="action-row">
+              <button class="btn btn-soft" id="btn-edit" type="button" data-zh="编辑工作稿">Edit working draft</button>
+              <button class="btn btn-dark" id="btn-save" type="button" disabled data-zh="保存修改">Save changes</button>
+            </div>
+            <span class="dsec-kicker sub" data-zh="当前稿对象">Selected object</span>
+            <div class="object-grid" id="object-toolbar">
+              <button type="button" data-object="image" data-zh="更换图片">Replace image</button>
+              <button type="button" data-object="table" data-zh="调整表格">Adjust table</button>
+              <button type="button" data-object="formula" data-zh="编辑公式">Edit equation</button>
+            </div>
+            <p class="hint" id="object-hint" data-zh="在论文中点选图片、表格或公式后，再使用这里的功能。">Select an image, table, or equation in the manuscript, then use these tools.</p>
+          </section>
+
+          <section class="dsec" id="section-export">
+            <span class="dsec-kicker" data-zh="定稿">Finalize</span>
+            <button class="btn btn-dark btn-wide" id="btn-export" type="button" data-zh="定稿 / 导出…">Finalize / export…</button>
+            <p class="hint" data-zh="导出前会在本机做结构校验；审阅期间原件始终保持只读。">The export is validated locally. The original file stays read-only throughout review.</p>
+          </section>
+
+          <section class="dsec" id="section-display">
+            <span class="dsec-kicker" data-zh="显示">Display</span>
+            <div class="theme-switch" role="radiogroup" aria-label="Interface theme" data-zh-aria-label="界面主题">
+              <label class="theme-option">
+                <input type="radio" name="ui-theme" value="light" checked>
+                <span class="theme-option-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <circle cx="10" cy="10" r="3.25"></circle>
+                    <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4"></path>
+                  </svg>
+                </span>
+                <span class="theme-option-copy"><strong data-zh="浅色">Light</strong><small>Paper</small></span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="ui-theme" value="dark">
+                <span class="theme-option-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <path d="M16.2 12.3A6.6 6.6 0 0 1 7.7 3.8 6.7 6.7 0 1 0 16.2 12.3Z"></path>
+                  </svg>
+                </span>
+                <span class="theme-option-copy"><strong data-zh="深色">Dark</strong><small>Ink</small></span>
+              </label>
+            </div>
+            <label class="check-row">
+              <input id="sync-scroll" type="checkbox" checked>
+              <span data-zh="两版同步滚动">Synchronize scrolling</span>
+            </label>
+            <div class="setting-group" role="radiogroup" aria-label="Preview mode" data-zh-aria-label="预览显示范围">
+              <label class="radio-row">
+                <input type="radio" name="preview-mode" value="compare" checked>
+                <span data-zh="双版对照">Side by side</span>
+              </label>
+              <label class="radio-row">
+                <input type="radio" name="preview-mode" value="latest">
+                <span data-zh="只看最新版">Latest version only</span>
+              </label>
+            </div>
+            <label class="check-row clean-option" id="clean-changes-option" hidden>
+              <input id="clean-changes" type="checkbox">
+              <span data-zh="隐藏所有修改痕迹，只看最终版">Hide change marks and show the final text</span>
+            </label>
+            <p class="hint"><span data-zh="按">Press</span> <kbd>⌘B</kbd> <span data-zh="收起或展开侧边栏，把空间全部留给双栏论文。">to collapse or expand the panel and maximize the reading area.</span></p>
+          </section>
+        </div>
+
+        <footer class="drawer-foot">
+          <span class="foot-dot" aria-hidden="true"></span>
+          <span data-zh="论文与版本只保存在本机">Manuscripts and versions stay on this device.</span>
+        </footer>
+      </div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <section class="empty-state" id="empty-state" hidden>
+        <div class="empty-grid">
+          <div class="empty-copy">
+            <p class="eyebrow">LOCAL-FIRST PAPER REVIEW</p>
+            <h1 data-zh-html="两版论文并排，<br>只审真正改动的地方。">Review the changes that matter,<br>side by side.</h1>
+            <p class="empty-lede" data-zh="专用于 Word 论文。原件在审阅期间保持只读，代理修改工作 HTML，每一轮生成可比较的独立版本。">Built for Word manuscripts. The original stays read-only while the agent edits the working HTML, and every review turn becomes a comparable version.</p>
+            <ul class="empty-points">
+              <li><span>01</span><span data-zh="双栏对照，差异直接高亮在论文里">Side-by-side comparison with changes highlighted in context</span></li>
+              <li><span>02</span><span data-zh="本地渲染，论文数据不离开本机">Local rendering; manuscript data never leaves this device</span></li>
+              <li><span>03</span><span data-zh="定稿后使用模板导出 DOCX">Template-based DOCX export when the revision is final</span></li>
+            </ul>
+          </div>
+          <div class="empty-card">
+            <div class="card-head">
+              <div>
+                <span class="format-pill">IMPORT</span>
+                <h2 data-zh="开始审阅">Start reviewing</h2>
+              </div>
+            </div>
+            <form id="import-form" class="import-form">
+              <label class="field-label" data-zh="本地 Word 文档">Local Word document</label>
+              <label class="file-picker" for="import-file">
+                <span class="file-picker-name empty" id="import-file-name" data-zh="选择 Word 文件">Choose a Word file</span>
+                <span class="file-picker-action" data-zh="浏览…">Browse…</span>
+              </label>
+              <input id="import-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+              <label class="field-label"><span data-zh="初始模板">Initial template</span>
+                <select id="import-template"></select>
+              </label>
+              <div class="import-actions">
+                <button class="btn btn-soft" id="btn-extract-template" type="button" data-zh="从 DOCX 提取格式">Extract format from DOCX</button>
+                <button class="btn btn-dark" type="submit" disabled data-zh="导入并渲染">Import &amp; render</button>
+              </div>
+            </form>
+            <div class="empty-help">
+              <span><b>DOCX</b> <span data-zh="选择一个 .docx">Choose one .docx file.</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace" id="workspace" hidden>
+        <header class="stage-bar">
+          <div class="stage-title">
+            <span class="format-pill" id="paper-format">DOCX</span>
+            <h1 id="paper-title" data-zh="论文">Document</h1>
+          </div>
+          <div class="stage-status">
+            <div class="section-nav" id="section-nav">
+              <button class="section-nav-trigger" id="btn-section-nav" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Section navigation" data-zh-aria-label="章节导航">
+                <span class="section-nav-kicker" data-zh="章节">Section</span>
+                <strong id="section-nav-current" data-zh="标题导航">Headings</strong>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4"></path>
+                </svg>
+              </button>
+              <div class="section-nav-popover" id="section-nav-popover" hidden>
+                <label class="section-nav-search">
+                  <input id="section-nav-search" type="search" placeholder="Find a heading" data-zh-placeholder="查找章节标题" autocomplete="off">
+                </label>
+                <div class="section-nav-list" id="section-nav-list" role="listbox" aria-label="Paper outline" data-zh-aria-label="论文标题导航"></div>
+              </div>
+            </div>
+            <span class="diff-summary" id="diff-summary" data-zh="没有待显示的变化">No changes to display</span>
+          </div>
+        </header>
+
+        <div class="compare-grid" id="compare-grid">
+          <section class="paper-pane old" aria-label="Previous version" data-zh-aria-label="上一版论文">
+            <div class="pane-stage">
+              <iframe id="old-frame" title="Previous version" data-zh-title="上一版论文"></iframe>
+              <div class="pane-tag old">
+                <span class="tag-letter">A</span>
+                <span class="tag-label" data-zh="上一版">Previous</span>
+                <strong id="old-version-title" data-zh="无对照">No comparison</strong>
+                <span class="tag-meta" id="old-version-meta"></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="paper-pane current" aria-label="Current version" data-zh-aria-label="当前版论文">
+            <div class="pane-stage">
+              <iframe id="new-frame" title="Current version" data-zh-title="当前版论文"></iframe>
+              <div class="pane-tag current">
+                <span class="tag-letter">B</span>
+                <span class="tag-label" data-zh="当前版">Current</span>
+                <strong id="new-version-title" data-zh="当前版">Current</strong>
+                <span class="tag-meta" id="new-version-meta"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-layer" id="modal-layer" hidden></div>
+  <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden>
+  <input id="template-input" type="file" accept=".docx" hidden>
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="/app.js?v=word-3"></script>
+</body>
+</html>

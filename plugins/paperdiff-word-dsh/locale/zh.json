@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PaperDiff Word",
+    "description": "在本地双栏视图中审阅代理对 Word 论文的修改。原始 DOCX 保持只读，每轮保存一个版本，导出始终生成新的 DOCX。",
+    "detail": "docs/DETAIL.md"
+  }
+}
