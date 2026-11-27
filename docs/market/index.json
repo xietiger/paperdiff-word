@@ -52,12 +52,12 @@
       },
       "versions": [
         {
-          "version": "0.2.0",
-          "publishTimestamp": 1795769719,
+          "version": "0.2.1",
+          "publishTimestamp": 1795770679,
           "source": {
             "type": "git",
             "url": "https://github.com/xietiger/paperdiff-word",
-            "commit": "b4c387213f558c145f66e967a137e8bf7d3873d1",
+            "commit": "2a4e7545438b00f3cf99f92722a5561c04ca1dbe",
             "path": "market/paperdiff-word-dsh"
           },
           "engines": {
