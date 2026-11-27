@@ -17,7 +17,11 @@ await fs.cp(source, outputRoot, { recursive: true });
 await fs.mkdir(appRoot, { recursive: true });
 
 for (const entry of ["src", "web", "vendor", "bin"]) {
-  await fs.cp(path.join(root, entry), path.join(appRoot, entry), { recursive: true, verbatimSymlinks: true });
+  await fs.cp(path.join(root, entry), path.join(appRoot, entry), {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: source => path.basename(source) !== ".DS_Store",
+  });
 }
 for (const file of ["package.json", "README.md"]) {
   await fs.copyFile(path.join(root, file), path.join(appRoot, file));
@@ -42,6 +46,13 @@ if (process.argv.includes("--stage")) {
   await fs.rm(stageRoot, { recursive: true, force: true });
   await fs.mkdir(path.dirname(stageRoot), { recursive: true });
   await fs.cp(outputRoot, stageRoot, { recursive: true });
+  // The bundle is a build artifact: keep the vendored `dist/` directories that
+  // the repository's root .gitignore excludes, or the installed runtime is
+  // missing real files (temml, jszip, markdown-it, …).
+  await fs.writeFile(
+    path.join(stageRoot, ".gitignore"),
+    ["# Generated bundle: track every runtime file.", "!*", ".DS_Store", ""].join("\n"),
+  );
   console.log(`staged for a git source: ${stageRoot}`);
 }
 
