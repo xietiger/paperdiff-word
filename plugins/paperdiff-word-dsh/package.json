@@ -1,6 +1,6 @@
 {
   "name": "paperdiff-word-dsh",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local visual review, version history, and template export for Word manuscripts in DeepSeek Harness.",
   "type": "module",
   "homepage": "https://xietiger.github.io/paperdiff-word/",
